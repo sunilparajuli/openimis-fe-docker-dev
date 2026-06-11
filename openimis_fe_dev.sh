@@ -23,12 +23,15 @@ const fs = require("fs");
 const file = "openimis-fe_js/openimis.json";
 if (fs.existsSync(file)) {
   const data = JSON.parse(fs.readFileSync(file, "utf8"));
-  const insureeModule = data.modules.find(m => m.name === "InsureeModule");
-  if (insureeModule) {
-    insureeModule.npm = "@openimis/fe-insuree@file:/modules/openimis-fe-insuree_js";
-  }
+  data.modules.forEach(m => {
+    if (m.name === "InsureeModule") {
+      m.npm = "@openimis/fe-insuree@file:/modules/openimis-fe-insuree_js";
+    } else if (m.npm && m.npm.includes(">=v")) {
+      m.npm = m.npm.replace(">=v", "");
+    }
+  });
   fs.writeFileSync(file, JSON.stringify(data, null, 2), "utf8");
-  console.log("Updated InsureeModule in openimis.json");
+  console.log("Updated module versions to exact 25.04 values in openimis.json");
 }
 '
 
@@ -43,6 +46,11 @@ if (fs.existsSync(file)) {
   if (!pkg.dependencies["@sentry/react"]) {
     pkg.dependencies["@sentry/react"] = "^7.114.0";
     console.log("Added @sentry/react dependency to package.json");
+    updated = true;
+  }
+  if (!pkg.dependencies["material-table"]) {
+    pkg.dependencies["material-table"] = "1.69.1";
+    console.log("Added material-table dependency to package.json");
     updated = true;
   }
   if (pkg.proxies && pkg.proxies.api) {
